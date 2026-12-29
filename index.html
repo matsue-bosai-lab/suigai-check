@@ -1,0 +1,167 @@
+<!DOCTYPE html>
+<html lang="ja"><head><meta charset="utf-8"><title>わが家の水害チェック まつえ</title>
+<meta name="claude:search" content="松江市の家ならどこでも使える水害チェック。住所を入れて地図で自分の建物を選び、階数と過ごす階を答えると、大雨のときに家を離れるか、上の階へ移るか、車で出られなくなるかを絵と文で示す。水が引くまでの日数と、近い避難場所までの道順も出る。夕焼けの空と湖の青の、やさしい画面。ハザードマップ、浸水想定、家族の防災メモ。">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Zen+Maru+Gothic:wght@500;700;900&display=swap">
+<style>
+:root{color-scheme:light dark;--bg:light-dark(#fff,#0e1d2b);--ink:light-dark(#14283a,#eef4f8);--sub:light-dark(#4c6071,#a9bccb);--line:light-dark(#c6d3dd,#31485a);--soft:light-dark(#eef5f9,#172c3d);--lake:light-dark(#155a86,#6cb9e3);--deep:#0f3f61;--sun:#f58a52;--hot:light-dark(#c9341c,#ff8d74);--ok:light-dark(#4c6071,#a9bccb);
+--w1:light-dark(#cbe3f0,#26506a);--w2:light-dark(#7ab6d8,#357fa8);--w3:light-dark(#2b78a8,#6cb9e3);--earth:#b88645;--bl:light-dark(#dedcd6,#3c4c57);--sea:light-dark(#e2f0f7,#12344a);--r0:light-dark(#efeeea,#1f3240);--r1:light-dark(#f6cdb7,#6d4531);--r2:light-dark(#e4622a,#ff9a66)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}body{margin:0;background:var(--bg);color:var(--ink);font:500 17px/1.7 "Zen Maru Gothic","Hiragino Maru Gothic ProN","Yu Gothic UI",Meiryo,sans-serif;overflow-x:clip}
+h1,h2,h3,p{margin:0;text-wrap:pretty}h2{font-size:24px;line-height:1.35;font-weight:900}h3{font-size:19px;font-weight:700}button,input,select{font:inherit;color:inherit}[hidden]{display:none!important}
+button{min-height:48px;padding:8px 18px;border:2px solid var(--line);border-radius:10px;background:var(--bg);cursor:pointer;font-weight:700}button:hover{border-color:var(--lake)}button.pri{background:#155a86;border-color:#155a86;color:#fff}button:disabled{opacity:.45;cursor:default}
+input,select{height:50px;width:100%;border:2px solid var(--line);border-radius:10px;background:var(--bg);padding:0 12px;font-size:17px}:focus-visible{outline:3px solid var(--sun);outline-offset:2px}a{color:var(--lake)}
+.gut{padding-inline:max(16px,calc((100vw - 1180px)/2))}.row{display:flex;flex-wrap:wrap;gap:10px;align-items:center}.sub{font-size:15px;color:var(--sub)}
+@media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important}}
+</style></head><body>
+<style>
+header{background:linear-gradient(#f7a86f,#f58a52);color:#2b1408;padding-block:20px 18px}h1 span{white-space:nowrap}h1{font-size:clamp(28px,4.4vw,44px);line-height:1.15;font-weight:900}header p{margin-top:6px;max-width:44em}
+#tabs{background:#155a86;padding-block:10px}#tabs button{background:transparent;color:#fff;border-color:#ffffff70}#tabs [aria-pressed=true]{background:#fff;color:#0f3f61;border-color:#fff}
+main{display:grid;grid-template-columns:minmax(0,1fr) minmax(0,1fr);gap:32px;padding-block:28px 40px;align-items:start}@media(max-width:860px){main{grid-template-columns:minmax(0,1fr)}}
+.step{display:grid;gap:10px;margin-bottom:26px}.ask{display:grid;grid-template-columns:minmax(0,1fr) auto;gap:8px}#note{font-size:15px;padding:10px 12px;background:var(--soft);border-radius:10px}
+.mapw{position:relative;border:2px solid var(--line);border-radius:10px;overflow:hidden}#map{display:block;width:100%;height:380px;touch-action:none;cursor:pointer}.zoom{position:absolute;right:8px;top:8px;display:grid;gap:6px}.zoom button{width:48px;padding:0;font-size:22px}
+.key{display:flex;flex-wrap:wrap;gap:2px 14px;font-size:14px}.key span::before{content:"";display:inline-block;width:13px;height:13px;border-radius:3px;margin-right:5px;vertical-align:-1px;background:var(--k)}
+.qs{display:grid;grid-template-columns:1fr 1fr;gap:12px}.qs label{display:grid;gap:4px;font-weight:700;font-size:15px}.chk{display:flex!important;align-items:center;gap:10px!important;grid-column:1/-1;min-height:44px;font-size:16px!important}.chk input{width:24px;height:24px;flex:none;accent-color:#155a86}
+</style>
+<header class="gut"><h1><span>わが家の</span><wbr><span>水害チェック</span> <span>まつえ</span></h1><p>大雨のとき、家にいられるか、上の階へ移るか、早めに出るか。松江市の家ならどこでも調べられます。</p></header>
+<nav id="tabs" class="gut row" aria-label="登録した場所"></nav>
+<main class="gut"><div>
+<section class="step"><h2>1. 住所を入れる</h2><form id="form" class="ask"><input id="addr" autocomplete="off" placeholder="例：灘町1" aria-label="松江市の住所"><button class="pri">地図で探す</button></form><p id="note" role="status">データを読み込んでいます。住所は先に入力できます。</p></section>
+<section class="step"><h2>2. 地図で自分の家を押す</h2><div class="mapw"><canvas id="map" tabindex="0" role="img" aria-label="建物の地図。矢印キーで移動、プラスとマイナスで拡大縮小、エンターで中央の建物を選択"></canvas><div class="zoom"><button id="zin" aria-label="拡大">＋</button><button id="zout" aria-label="縮小">−</button></div></div>
+<div class="key"><span style="--k:var(--w1)">浸水0.5m未満</span><span style="--k:var(--w2)">0.5〜3m</span><span style="--k:var(--w3)">3m以上</span><span style="--k:var(--earth)">土砂災害警戒区域</span><span style="--k:var(--r2)">0.3m以上つかる道路</span></div></section>
+<section class="step" id="q"><h2>3. 家と家族のこと</h2><div class="qs"><label>呼び名<input id="q-name" maxlength="12"></label><label>建物は何階建て<select id="q-floors"></select></label><label>主に過ごす・寝る階<select id="q-floor"></select></label><label>雨の規模<select id="q-sc"><option value="l2">想定される最大の雨</option><option value="l1">河川計画の規模の雨</option></select></label><label class="chk"><input type="checkbox" id="q-help">階段や避難に手助けが要る人がいる</label><label class="chk"><input type="checkbox" id="q-power">電気が必要な医療機器を使っている人がいる</label></div><div class="row"><button id="del">この場所を消す</button></div><p class="sub">入力した内容は、このブラウザの中だけに残ります。作った人にも、ほかの人にも見えません。</p></section></div>
+<style>
+#res{position:sticky;top:16px;border-radius:14px;overflow:hidden;border:2px solid var(--line)}@media(max-width:860px){#res{position:static}}#pic{display:block;width:100%;height:auto}#pic text{font:700 15px "Zen Maru Gothic","Hiragino Maru Gothic ProN",Meiryo,sans-serif}
+@media(max-width:480px){#pic text{font-size:21px}}.body{padding:18px clamp(16px,2.4vw,26px) 24px;display:grid;gap:16px}#head{font-size:clamp(25px,3vw,32px);line-height:1.3;font-weight:900}#head.hot{color:var(--hot)}#facts{margin:0;display:grid;gap:0}#facts div{display:grid;grid-template-columns:7.2em minmax(0,1fr);gap:12px;padding:10px 0;border-top:1px solid var(--line)}#facts dt{color:var(--sub);font-size:15px}#facts dd{margin:0;font-weight:700}
+.body ul{margin:4px 0 0;padding-left:1.3em}.body li{margin:5px 0}.way{min-height:44px;padding:2px 12px;font-size:15px;margin-left:4px}.warn{background:var(--soft);padding:12px 14px;border-radius:10px;font-size:15px}
+</style>
+<section id="res" aria-live="polite"><svg id="pic" viewBox="0 0 560 300" role="img"></svg><div class="body"><div><p class="sub" id="where"></p><p id="head"></p></div><p id="lead"></p><dl id="facts"></dl><div><h3>すること</h3><ul id="todo"></ul></div><div><h3>近い避難場所の候補</h3><ul id="shel"></ul><p id="way" role="status" class="warn" hidden></p><p class="sub">近さと浸水の浅さで選んでいます。開いているかは市の情報で確かめてください。</p></div>
+<p class="warn"><b>「想定なし」は安全という意味ではありません。</b>川の想定は宍道湖・大橋川など斐伊川水系の国管理区間と意宇川だけです。雨水と小さな川は、国の粗い図から読んだ目安です。必ず<a href="https://www.city.matsue.lg.jp/kurashi_tetsuzuki/anzen_anshin/9/hazard_Map/index.html">松江市のハザードマップ</a>も見てください。</p>
+<div class="row"><button id="copy" class="pri">家族に送る文をコピー</button><button id="save">印刷用のメモを保存</button></div><p id="done" class="sub" role="status"></p></div></section></main>
+<style>footer{background:var(--soft);padding-block:26px 40px;font-size:15px}footer ul{padding-left:1.2em;max-width:80ch}footer li{margin:5px 0}</style>
+<footer class="gut"><h3>判定のしかた</h3><ul><li>自分の階が水につからないか、つかるなら上に逃げられる階があるかで判定します。浸水0.5〜3mで1階、3〜5mで2階、5〜10mで3・4階までつかると考えます。</li><li>最寄りの道路の深い所が0.3m以上つかるか、300m先まで抜けられる道がないとき「車で出られなくなるおそれ」とします。<a href="https://www.ktr.mlit.go.jp/ktr_content/content/000956929.pdf">30cmほどの浸水でも車が走れなくなる場合がある</a>ためです。</li><li>川岸が削られて家が倒れるおそれのある区域なら、何階でも「早めに避難」とします。意宇川の氾濫流で家が倒れる区域はデータがなく、入っていません。</li><li>雨水と小さな川は、国の「内外水統合型リスクマップ」（市全体で1枚の図）の色を、家の周り約60mで読み取ったものです。家ごとの判定には使わず、目安として示します。</li><li>道順は、0.3m以上つかる道と土砂災害の警戒区域をなるべく避けて計算します。歩道、階段、通行止めは見ていません。避難は市の避難情報に従ってください。</li><li>個人が作った試作アプリで、松江市や国の公式のものではありません。</li></ul>
+<p class="sub">出典：<a href="https://www.geospatial.jp/ckan/dataset/plateau-32201-matsue-shi-2024">国土交通省 Project PLATEAU 松江市（2024年度）</a>、<a href="https://nlftp.mlit.go.jp/ksj/gml/datalist/KsjTmplt-A31a-2025.html">国土数値情報 洪水浸水想定区域（2024年度）</a>、<a href="https://www.cgr.mlit.go.jp/izumokasen/iinkai/ryuikichisui/files/index.html">国土交通省 出雲河川事務所 内外水統合型リスクマップ（2026年3月）</a>、<a href="https://nlftp.mlit.go.jp/isj/">国土交通省 位置参照情報（2025年）</a>、<a href="https://www.gsi.go.jp/bousaichiri/hinanbasho.html">国土地理院 指定緊急避難場所データ</a>を加工して作成</p></footer>
+<script src="logic.js"></script>
+<script>
+{
+const L=Logic,$=i=>document.getElementById(i),esc=s=>String(s??'').replace(/[&<>"']/g,c=>'&#'+c.charCodeAt(0)+';');
+let byId=new Map,RD=new Map,tiles=new Map,names=new Map,over=[],ix,water=[],shel=[],grid=new Map,rgrid=new Map,view={la:35.4655,lo:133.056,z:.02},geo=null,ready=false,places=[],cur=0;
+const G=300,KEY='matsue-home-v1',put=(m,k,v)=>(m.get(k)||m.set(k,[]).get(k)).push(v),cell=(a,b)=>Math.floor(a*G)+','+Math.floor(b*G);
+const SAMPLE={name:'見本',addr:'白潟公民館',bid:97144,la:35.462789,lo:133.054436,floor:1,floors:6,help:false,power:false,sample:true},blank=()=>({name:'自宅',addr:'',bid:0,floor:1,floors:2,help:false,power:false});
+try{const s=JSON.parse(localStorage.getItem(KEY));if(Array.isArray(s))places=s.filter(p=>p&&typeof p==='object')}catch{}
+const sample=()=>!places.length,P=()=>places[cur]||null;let draft=blank(),sc='l2',way=null;const me=()=>P()||(draft.bid?draft:null);
+const store=()=>{try{localStorage.setItem(KEY,JSON.stringify(places))}catch{$('note').textContent='このブラウザでは保存できません。ページを閉じると消えます。'}};
+const link=b=>{if(b&&!b.road)b.road=RD.get(b.ri)||null;return b},key=(a,o)=>Math.floor(a*75)+'_'+Math.floor(o*60);
+const ensure=(s,w,n,e)=>{const q=[];for(let y=Math.floor(s*75);y<=Math.floor(n*75);y++)for(let x=Math.floor(w*60);x<=Math.floor(e*60);x++){const k=y+'_'+x;if(names.has(k)){const n=names.get(k);q.push(tiles.get(n)||tile(n))}}return Promise.all(q)};
+const tile=k=>{const p=load('p'+k+'.json').then(a=>{for(const r of a)if(r[0]==='b'){const b=L.building(r.slice(1));byId.set(b.id,b);put(grid,cell(b.lat,b.lon),b)}else{const d=L.road(r.slice(2));d.id=r[1];d.nb=r[11];d.la=d.ring.reduce((t,p)=>t+p[0],0)/d.ring.length;d.lo=d.ring.reduce((t,p)=>t+p[1],0)/d.ring.length;RD.set(d.id,d);put(rgrid,cell(d.ring[0][0],d.ring[0][1]),d)}for(const b of byId.values())if(!b.road)link(b);paint()}).catch(()=>{tiles.delete(k);$('note').textContent='地図の一部を読み込めませんでした。もう一度押してください。'});tiles.set(k,p);return p},around=(a,o,m=600)=>ensure(a-m/110950,o-m/90700,a+m/110950,o+m/90700);
+const near=(la,lo,r)=>{const o=[],n=Math.ceil(r/300),a=Math.floor(la*G),b=Math.floor(lo*G);for(let y=a-n;y<=a+n;y++)for(let x=b-n;x<=b+n;x++)for(const q of grid.get(y+','+x)||[]){const d=L.dist(la,lo,q.lat,q.lon);if(d<=r)o.push([d,q])}return o.sort((p,q)=>p[0]-q[0]).map(p=>p[1])};
+
+// 地図
+const cv=$('map'),cx=cv.getContext('2d');let W=0,H=0,raf=0,C={};
+const pal=()=>{const e=document.createElement('i');document.body.append(e);for(const k of['bg','ink','sub','w1','w2','w3','earth','bl','sea','r0','r1','r2','lake']){e.style.color=`var(--${k})`;C[k]=getComputedStyle(e).color}e.remove()};
+const px=(a,o)=>[W/2+(o-view.lo)*90700/110950*W/view.z,H/2-(a-view.la)*W/view.z],ll=(x,y)=>[view.la-(y-H/2)*view.z/W,view.lo+(x-W/2)*view.z/W*110950/90700];
+const path=r=>{r.forEach((p,i)=>{const q=px(p[0],p[1]);i?cx.lineTo(...q):cx.moveTo(...q)});cx.closePath()};
+const tone=b=>{if(b.ls)return C.earth;const k=Math.max(L.band(sc==='l1'?b.l1:Math.max(b.l1,b.l2)),L.POND[b.rs][0]);return k>=3?C.w3:k===2?C.w2:k===1?C.w1:C.bl};
+const each=(m,pad,f)=>{const[n,w]=ll(0,0),[s,e]=ll(W,H);for(let y=Math.floor(s*G)-pad;y<=Math.floor(n*G)+pad;y++)for(let x=Math.floor(w*G)-pad;x<=Math.floor(e*G)+pad;x++)for(const v of m.get(y+','+x)||[])f(v)};
+const text=(t,q,c,used)=>{if(q[0]<20||q[0]>W-20||q[1]<10||q[1]>H-6||used.some(u=>Math.abs(u[0]-q[0])<100&&Math.abs(u[1]-q[1])<26))return;used.push(q);cx.lineWidth=4;cx.strokeStyle=C.bg;cx.strokeText(t,...q);cx.fillStyle=c;cx.fillText(t,...q)};
+const draw=()=>{raf=0;if(!W)return;const d=devicePixelRatio||1;cx.setTransform(d,0,0,d,0,0);cx.fillStyle=C.bg;cx.fillRect(0,0,W,H);cx.fillStyle=C.sea;for(const w of water){cx.beginPath();w.forEach(path);cx.fill('evenodd')}
+ const fine=view.z<=.02;if(fine){const[n,w]=ll(0,0),[s,e]=ll(W,H);ensure(s,w,n,e)}else{const c=[C.bl,C.w1,C.w2,C.w3,C.earth],m=W/view.z/740*.9;for(const o of over){const q=px((o[0]+.5)/740,(o[1]+.5)/605);if(q[0]>-9&&q[0]<W+9&&q[1]>-9&&q[1]<H+9){cx.fillStyle=c[o[2]];cx.fillRect(q[0]-m/2,q[1]-m/2,m,m)}}}
+ if(fine)each(rgrid,2,r=>{const k=sc==='l1'?r.l1:r.l2;cx.fillStyle=k>=2?C.r2:k?C.r1:C.r0;cx.beginPath();path(r.ring);cx.fill()});
+ if(fine)each(grid,1,b=>{cx.fillStyle=tone(b);cx.beginPath();path(b.ring);cx.fill()});
+ if(way){cx.lineCap='round';cx.lineJoin='round';for(const[c,w]of[[C.bg,11],[C.ink,6]]){cx.strokeStyle=c;cx.lineWidth=w;cx.beginPath();way.pts.forEach((p,i)=>{const q=px(...p);i?cx.lineTo(...q):cx.moveTo(...q)});cx.stroke()}const e=px(...way.pts.at(-1));cx.fillStyle=C.ink;cx.beginPath();cx.arc(...e,9,0,7);cx.fill()}
+ const used=[];cx.textAlign='center';cx.lineJoin='round';cx.font='700 14px "Zen Maru Gothic",Meiryo,sans-serif';
+ const m=me()||SAMPLE,b=byId.get(m.bid);if(b){cx.beginPath();path(b.ring);cx.lineWidth=4;cx.strokeStyle=C.ink;cx.stroke();const q=px(b.lat,b.lon);text(m.name||'自宅',[q[0],q[1]-16],C.ink,used)}
+ if(geo){const q=px(geo.lat,geo.lon);cx.beginPath();cx.arc(...q,(geo.r||150)/110950*W/view.z,0,7);cx.setLineDash([6,5]);cx.lineWidth=2;cx.strokeStyle=C.ink;cx.stroke();cx.setLineDash([])}
+ if(view.z<.014)for(const s of shel)text(s[0],px(s[2][1],s[2][0]),C.lake,used);if(ix)for(const[t,v]of ix)text(t,px(...v.mid),C.sub,used)};
+const paint=()=>{raf||=requestAnimationFrame(draw)},fit=()=>{W=cv.clientWidth;H=cv.clientHeight;const d=devicePixelRatio||1;cv.width=W*d;cv.height=H*d;paint()};
+const zoom=(f,x=W/2,y=H/2)=>{const a=ll(x,y);view.z=Math.min(.5,Math.max(.0012,view.z*f));const b=ll(x,y);view.la+=a[0]-b[0];view.lo+=a[1]-b[1];paint()};
+const pt=new Map,at=e=>{const r=cv.getBoundingClientRect();return[e.clientX-r.left,e.clientY-r.top]};let moved=0,pd=0;
+cv.onpointerdown=e=>{cv.setPointerCapture(e.pointerId);pt.set(e.pointerId,at(e));if(pt.size===1)moved=0;pd=0};
+cv.onpointermove=e=>{const o=pt.get(e.pointerId);if(!o)return;const n=at(e);pt.set(e.pointerId,n);if(pt.size===2){moved=99;const[a,b]=[...pt.values()],d=Math.hypot(a[0]-b[0],a[1]-b[1]);if(pd)zoom(pd/d,(a[0]+b[0])/2,(a[1]+b[1])/2);pd=d;return}moved+=Math.hypot(n[0]-o[0],n[1]-o[1]);view.la+=(n[1]-o[1])*view.z/W;view.lo-=(n[0]-o[0])*view.z/W*110950/90700;paint()};
+cv.onpointerup=e=>{const tap=pt.size===1&&moved<8,p=at(e);pt.delete(e.pointerId);if(tap)choose(...p)};cv.onpointercancel=e=>pt.delete(e.pointerId);
+cv.addEventListener('wheel',e=>{if(document.activeElement!==cv&&!e.ctrlKey)return;e.preventDefault();zoom(e.deltaY>0?1.2:1/1.2,...at(e))},{passive:false});
+cv.onkeydown=e=>{const k={ArrowUp:[1,0],ArrowDown:[-1,0],ArrowLeft:[0,-1],ArrowRight:[0,1]}[e.key];if(k){view.la+=k[0]*view.z*.08;view.lo+=k[1]*view.z*.08;paint()}else if(e.key==='+'||e.key===';')zoom(.7);else if(e.key==='-')zoom(1.4);else if(e.key==='Enter')choose(W/2,H/2);else return;e.preventDefault()};
+$('zin').onclick=()=>zoom(.6);$('zout').onclick=()=>zoom(1.6);
+const inside=(r,a,o)=>{let f=false;for(let i=0,j=r.length-1;i<r.length;j=i++)if((r[i][0]>a)!==(r[j][0]>a)&&o<(r[j][1]-r[i][1])*(a-r[i][0])/(r[j][0]-r[i][0])+r[i][1])f=!f;return f};
+const choose=async(x,y)=>{if(!ready)return;if(view.z>.02){const p=ll(x,y);view.la=p[0];view.lo=p[1];view.z=.006;paint();$('note').textContent='地図を拡大しました。家の形を押してください。';return}
+ const[a,o]=ll(x,y),b=near(a,o,200).find(b=>inside(b.ring,a,o));if(!b){$('note').textContent='建物の形の上を押してください。見つからないときは、いちばん近い建物で代用できます。';return}
+ let p=P();if(!p){p=draft;places.push(p);cur=places.length-1;draft=blank()}p.bid=b.id;p.la=b.lat;p.lo=b.lon;way=null;p.addr=$('addr').value.trim()||p.addr;const e=b.s||L.estFloors(b.h);if(e){p.floors=e;p.floor=Math.min(p.floor,e)}geo=null;store();$('note').textContent='判定しています。';await around(b.lat,b.lon);all();$('note').textContent=`建物を選びました。${e?`${b.s?'':'高さから'}${e}階建て${b.s?'':'くらい'}としました。違うときは下の「3」で直してください。`:'階数を下の「3」で選んでください。'}`};
+
+// 判定
+const HEAD=['早めに家を離れて避難','早めに避難先と電源を相談','上の階へ。難しければ早めに避難','部屋は水につからない想定。孤立に備える','家は残れても、車で出られなくなるおそれ','このデータでは大きな浸水の想定なし'];
+const judge=p=>{const b=link(byId.get(p.bid));if(!b)return null;return{...L.judge({floor:p.floor,floors:p.floors,move:p.help?'一部介助':'自力',power:p.power},b,sc),b}};
+const rainy=j=>j.t===5&&(j.b.r10||j.b.r150),head=j=>rainy(j)?'川の想定は浅いか、なし。雨水や小さな川でつかるおそれ':HEAD[j.t],away=j=>(j.t===3||j.t===2)&&sc==='l2'&&j.b.dur>=5;
+const DEP=[0,.2,.4,.8,2,4,7];
+const facts=(p,j)=>{const b=j.b,r=b.road,k=r&&(sc==='l1'?r.l1:r.l2),s=r?(sc==='l1'?r.s1:r.s2):9,sub=j.k>1&&p.floor<j.need;return[
+ ['家の浸水',(j.river?`川の想定で${j.river.toFixed(1)}m`:'川の想定なし')+(b.rs?`、ため池の決壊で${L.POND[b.rs][1]}`:'')],
+ ['過ごす階',j.k<=1?`${p.floor}階は水につからない想定`:sub?`${p.floor}階は水につかるおそれ`+(p.floors>=j.need?`。${j.need}階以上なら水の上`:'。この建物に水の上の階はない'):`${p.floor}階は水の上に残る想定`],
+ ...(j.river>0&&sc==='l2'?[['水が引くまで',b.dur?L.DUR[b.dur]+'の想定':'データなし']]:[]),
+ ['雨水・小さな川',b.r10?`10年に1度の雨でも近くがつかる${b.r10>1?'（0.5m以上の所あり）':''}。目安`:b.r150?`まれな大雨（150年に1度）で近くがつかる${b.r150>1?'（0.5m以上の所あり）':''}。目安`:'国の図では近くに色なし。目安'],
+ ...(b.col?[['家が倒れるおそれ','川岸が削られる区域の中'+(sc==='l1'?'（最大規模の雨のとき）':'')]]:[]),
+ ['車',s===2?`最寄りの道路が深い所で${L.ROAD[k]}つかり、出られなくなるおそれ`:s===3?'周りの道路がつかって途切れ、出られなくなるおそれ':s===9?'道路のデータが足りず、判定できない':s===1?'最寄りの道路は0.3m未満の浸水':'周り300mに大きな浸水の想定なし'],
+ ['土砂災害',b.ls?`${b.ls>=20?'特別':''}警戒区域の中`:r&&!r.free?'家は区域の外。ただし出る道が警戒区域を通る':'警戒区域の外'],
+ ...(b.ts?[['津波（地震のとき）',`${b.ts.toFixed(1)}mの想定。大雨の判定には含めていない`]]:[])]};
+const LEAD=(p,j)=>j.t===0&&j.b.col&&sc==='l2'?'川岸が削られて、家ごと倒れるおそれのある区域です。何階にいても、大雨の前に区域の外へ移るのが基本です。':rainy(j)?'宍道湖や大橋川などの氾濫では大きくつからない想定ですが、排水しきれない雨水や小さな川の浸水が、国の図で近くに出ています。':j.t===0&&j.b.ls?'土砂災害の警戒区域にある家です。何階にいても、大雨の前に区域の外へ移るのが基本です。':['過ごす部屋が水につかるおそれがあり、上へ逃げるのも難しい状況です。','部屋は水につからなくても、停電や孤立で医療機器が使えなくなるおそれがあります。','過ごす部屋は水につかるおそれがありますが、この建物には水の上に残る階があります。','水が引くまで外に出られず、停電や断水が続くことがあります。','家の浸水は浅いか想定なしですが、周りの道路が先につかります。','ただし、このアプリに入っていない川や雨水の浸水があります。'][j.t];
+const todo=(p,j)=>{const a=[],lv=p.help||p.power?'警戒レベル3「高齢者等避難」':'警戒レベル4「避難指示」まで';
+ if(j.t===0)a.push(`${lv}${p.help||p.power?'が出たら避難を始める':'に避難を終える'}`,'区域の外の親戚や知人の家、避難場所を先に決めておく');
+ if(j.t===1)a.push('大雨が予想されたら、主治医と機器の業者に避難先と予備電源を相談する',`${lv}が出たら動き始める`);
+ if(j.t===2)a.push(`雨が強くなる前に、薬・水・食料・携帯トイレを${j.need}階以上へ運ぶ`,`水が来る前に${j.need}階以上へ移る`);
+ if(away(j))a.push('家に残ると孤立が長引く。早めに水の来ない所へ移ることも考える');
+ if(j.t>=1&&j.t<=4)a.push(j.river>0&&sc==='l2'&&j.b.dur>=4?`水が引くまで${L.DUR[j.b.dur]}の想定。水・食料・薬・携帯トイレを${L.DAYS[j.b.dur]}日分を目安に用意する`:'水と食料を最低3日分、できれば1週間分用意する');
+ if(rainy(j))a.push('大事な物と寝る場所を2階以上へ移せるようにする','道路が先につかるので、雨が強くなる前に用事を済ませる');
+ if(j.cut)a.push('車で出るなら、道路がつかる前に。水のたまった道には入らない');
+ if(j.t===5)a.push('市のハザードマップで、ほかの川と雨水の浸水を確かめる','職場や学校、通り道も登録して調べる');
+ if(p.power&&j.t!==1)a.push('停電のとき医療機器が何時間使えるか確かめ、予備電源を用意する');return a};
+const refuge=j=>{const g=j.b;return shel.filter(s=>g.ls?s[4]&&(j.k<2||s[3]):s[3]).map(s=>{const w=s[5],l=s[6]||s[8],d=L.dist(g.lat,g.lon,s[2][1],s[2][0]);return{n:s[0],d,w,l,ri:s[7],at:s[2],k:d+(w>=.5?1200:0)+(l?1200:0)}}).sort((a,b)=>a.k-b.k).slice(0,3)};
+const km=d=>d<1000?`約${Math.max(50,Math.round(d/50)*50)}m`:`約${(d/1000).toFixed(1)}km`,shTxt=s=>`${s.n}（${km(s.d)}）${s.w>=.5?` 付近は最大${s.w.toFixed(1)}m浸水の想定、使える階を確認`:''}${s.l?' 土砂災害などの警戒区域に近い':''}`;
+
+// 絵：家、水面、道路をひとつの高さの物差しで描く
+const pic=(p,j)=>{const b=j.b,n=Math.min(Math.max(p.floors,p.floor),12),river=Math.max(j.river,L.POND[b.rs][2]),r=b.road,rk=r?(sc==='l1'?r.l1:r.l2):0,rd=DEP[rk],drop=Math.min(2.2,Math.max(0,rd-river)),top=Math.max(n*3+2.4,river+2,6),k=Math.min(24,190/top),g=292-24-drop*k-(drop?0:6),fh=3*k,x=150,w=n>4?120:150,wy=g-river*k,ry=g+drop*k;let o='';
+ o+='<defs><linearGradient id="sky" x2="0" y2="1"><stop stop-color="#f9b27c"/><stop offset="1" stop-color="#fde3c4"/></linearGradient></defs><rect width="560" height="300" fill="url(#sky)"/><circle cx="470" cy="74" r="34" fill="#e8552b"/><path d="M0 210Q90 168 190 196T390 182T560 204V300H0Z" fill="#7f8fa8" opacity=".55"/>';
+ o+=`<path d="M0 ${g}H${x+w+40}L${x+w+70} ${ry}H560V300H0Z" fill="#5d5347"/><path d="M${x+w+70} ${ry}H560V${ry+9}H${x+w+70}Z" fill="#33383d"/>`;
+ for(let i=0;i<n;i++){const y=g-(i+1)*fh,me=i+1===p.floor;o+=`<rect x="${x}" y="${y}" width="${w}" height="${fh}" fill="${me?'#ffe08a':'#fffaf0'}" stroke="#14283a" stroke-width="2"/>`;const ws=n>4?3:2;for(let c=0;c<ws;c++)o+=`<rect x="${x+w*(c+.5)/ws-w/ws*.26}" y="${y+fh*.25}" width="${w/ws*.52}" height="${fh*.46}" rx="1" fill="${me?'#fff6d0':'#b9cfdd'}" stroke="#14283a" stroke-width="1.2"/>`}
+ const ty=g-n*fh;o+=n<=3?`<path d="M${x-14} ${ty}L${x+w/2} ${ty-Math.min(34,fh*.9)}L${x+w+14} ${ty}Z" fill="#8f3b26" stroke="#14283a" stroke-width="2" stroke-linejoin="round"/>`:`<rect x="${x-5}" y="${ty-6}" width="${w+10}" height="6" fill="#14283a"/>`;
+ const cs=Math.max(.75,Math.min(1,k/20)),cxx=430,cy=ry;o+=`<g transform="translate(${cxx} ${cy}) scale(${cs})"><path d="M-38 -8V-19Q-36 -23 -26 -23L-17 -35Q-15 -37 -11 -37H12Q16 -37 19 -34L28 -23Q38 -22 39 -17V-8Z" fill="#fff" stroke="#14283a" stroke-width="2"/><path d="M-19 -23L-12 -32H1V-23ZM5 -23V-32H12L21 -23Z" fill="#b9cfdd"/><circle cx="-22" cy="-7" r="7" fill="#14283a"/><circle cx="23" cy="-7" r="7" fill="#14283a"/></g>`;
+ if(river>0)o+=`<path d="M0 ${wy}H560V300H0Z" fill="#1c6c9f" opacity=".62"/><path d="M0 ${wy}H560" stroke="#0f3f61" stroke-width="3"/>`;else if(rd>0)o+=`<path d="M${x+w+70-30*0} ${ry-rd*k}H560V300H${x+w+70}Z" fill="#1c6c9f" opacity=".62"/><path d="M${x+w+70} ${ry-rd*k}H560" stroke="#0f3f61" stroke-width="3"/>`;
+ const tag=(X,Y,t,a='start')=>`<text x="${X}" y="${Y}" text-anchor="${a}" fill="#14283a" stroke="#fff" stroke-width="5" paint-order="stroke" stroke-linejoin="round">${t}</text>`;
+ if(b.ls)o+=`<path d="M0 ${g}V110Q34 130 64 ${g}Z" fill="#7a5a34" stroke="#14283a" stroke-width="2"/>${tag(6,100,"がけ・斜面")}`;
+ o+=tag(x-12,Math.min(g-6,g-(p.floor-.5)*fh+5),`過ごす${p.floor}階`,'end').replace(/^/,b.ls?'<g transform="translate(0 -4)">':'<g>')+'</g>';
+ if(river>0)o+=tag(x+w+14,Math.max(20,wy-8),`${j.river>=L.POND[b.rs][2]?'水 '+j.river.toFixed(1)+'m':'ため池 '+L.POND[b.rs][1]}`);
+ o+=tag(cxx,ry-Math.max(46*cs,(river>0?ry-wy:rd*k))-(L.POND[b.rs][2]>j.river?36:10),rk?`道路 ${L.ROAD[rk]}`:'道路','middle');$('pic').innerHTML=o;$('pic').setAttribute('aria-label',`${n}階建ての${p.floor}階で過ごす家。家の浸水${river.toFixed(1)}m、道路の浸水${rk?L.ROAD[rk]:'なし'}`)};
+
+const opt=(e,n,v,s)=>{e.innerHTML=Array.from({length:n},(_,i)=>`<option value="${i+1}">${i+1}階${s}</option>`).join('');e.value=v};
+const result=()=>{if(!ready)return;const p=me()||SAMPLE,j=judge(p);$('res').hidden=!j;if(!j)return;$('where').textContent=me()?`${p.name||'自宅'}${p.addr?'（'+p.addr+'）':''}`:'見本：白潟公民館の1階で過ごす場合';$('way').hidden=true;$('head').textContent=head(j);$('head').className=j.t<=2?'hot':'';$('lead').textContent=LEAD(p,j);
+ $('facts').innerHTML=facts(p,j).map(f=>`<div><dt>${f[0]}</dt><dd>${esc(f[1])}</dd></div>`).join('');$('todo').innerHTML=todo(p,j).map(x=>`<li>${esc(x)}</li>`).join('');$('shel').innerHTML=refuge(j).map((s,i)=>`<li>${esc(shTxt(s))} <button class="way" data-n="${i}">道順を見る</button></li>`).join('')||'<li>候補が見つかりません</li>';pic(p,j);$('done').textContent=''};
+const tabs=()=>{$('tabs').innerHTML=(sample()?'<span style="color:#fff">見本を表示しています。住所を入れると自分の家に変わります。</span>':places.map((p,i)=>`<button data-i="${i}" aria-pressed="${i===cur}">${esc(p.name||'名前なし')}</button>`).join('')+'<button data-i="new" aria-pressed="'+(cur>=places.length)+'">＋ 場所を追加</button>')};
+const form=()=>{const p=P()||draft;$('q').hidden=!P();$('q-name').value=p.name;opt($('q-floors'),Math.max(20,p.floors),p.floors,'建て');opt($('q-floor'),Math.max(p.floors,p.floor),p.floor,'');$('q-help').checked=p.help;$('q-power').checked=p.power;$('q-sc').value=sc};
+const all=()=>{tabs();form();result();paint()};
+const go=async()=>{way=null;const p=me()||SAMPLE;if(!p.la){const m=new Map(await load('ids.json')),k=m.get(p.bid);if(k!==undefined)await(tiles.get(k)||tile(k));const b=byId.get(p.bid);if(b){p.la=b.lat;p.lo=b.lon;if(!p.sample)store()}}if(p.la){await around(p.la,p.lo);view.la=p.la;view.lo=p.lo;view.z=.005}};
+$('tabs').onclick=async e=>{const b=e.target.closest('button');if(!b)return;geo=null;if(b.dataset.i==='new'){cur=places.length;draft=blank();draft.name=['自宅','実家','職場','学校'].find(n=>!places.some(p=>p.name===n))||'場所'+(places.length+1);$('addr').value='';way=null;all();$('addr').focus();$('note').textContent='追加する場所の住所を入れてください。右には見本を表示しています。'}else{cur=+b.dataset.i;$('addr').value=P().addr;await go();all();$('note').textContent='地図で別の建物を押すと、場所を選び直せます。'}};
+const Q={name:e=>e.value.trim(),floors:e=>+e.value,floor:e=>+e.value,help:e=>e.checked,power:e=>e.checked};
+for(const k in Q)$('q-'+k).addEventListener(k==='name'?'input':'change',e=>{const p=P();if(!p)return;p[k]=Q[k](e.target);if(p.floor>p.floors)p.floor=p.floors;store();if(k!=='name')form();tabs();result();paint()});
+$('q-sc').onchange=e=>{sc=e.target.value;way=null;result();paint()};
+$('del').onclick=async()=>{const p=places.splice(cur,1)[0];store();cur=0;$('addr').value=P()?P().addr:'';await go();all();$('note').innerHTML=`「${esc(p.name)}」を消しました。 <button id="undo">元に戻す</button>`;$('undo').onclick=async()=>{places.push(p);cur=places.length-1;$('addr').value=p.addr;store();await go();all();$('note').textContent='元に戻しました。'}};
+const find=()=>{const a=$('addr').value.trim();if(!a)return $('note').textContent='住所を入れてください。';if(!ix)return $('note').textContent='読み込みが終わるまでお待ちください。';const g=L.geocode(ix,a);if(!g.lat){geo=null;$('note').textContent=g.why+'。町名から入れるか、地図を動かして探してください。'}else{geo={...g,r:g.ok?g.r:0};view.la=g.lat;view.lo=g.lon;view.z=g.ok?.006:.012;if(!g.ok)geo=null;$('note').textContent=g.ok?'点線の円のあたりです。番地の目安なので、地図で自分の家の形を押してください。':`${g.why}。${g.town}のあたりを出したので、地図で探して家の形を押してください。`}paint()};
+$('form').onsubmit=e=>{e.preventDefault();$('addr').blur();find()};
+// 避難場所までの道順。0.3m以上つかる道と土砂災害の警戒区域は遠回りしてでも避ける
+const route=async(j,s)=>{const b=j.b,m=700/110950;await ensure(Math.min(b.lat,s.at[1])-m,Math.min(b.lon,s.at[0])-m,Math.max(b.lat,s.at[1])+m,Math.max(b.lon,s.at[0])+m);link(b);if(!b.road||s.ri<0||!RD.has(s.ri))return null;
+ const wet=r=>(sc==='l1'?r.l1:r.l2)>=2,cost=new Map([[b.ri,0]]),from=new Map,done=new Set,h=[[0,b.ri]];
+ while(h.length){const t=h[0],z=h.pop();if(h.length){h[0]=z;let i=0;for(;;){let c=2*i+1;if(c>=h.length)break;if(c+1<h.length&&h[c+1][0]<h[c][0])c++;if(h[i][0]<=h[c][0])break;[h[i],h[c]]=[h[c],h[i]];i=c}}
+  const u=t[1];if(done.has(u))continue;done.add(u);if(u===s.ri)break;const r=RD.get(u);for(const v of r.nb){const q=RD.get(v);if(!q||done.has(v))continue;const c=t[0]+L.dist(r.la,r.lo,q.la,q.lo)*(q.ls?5:1)*(wet(q)?3:1);if(c<(cost.get(v)??1/0)){cost.set(v,c);from.set(v,u);let i=h.push([c,v])-1;while(i>0){const p=(i-1)>>1;if(h[p][0]<=h[i][0])break;[h[p],h[i]]=[h[i],h[p]];i=p}}}}
+ if(!done.has(s.ri))return null;const ids=[];for(let u=s.ri;u!==undefined;u=from.get(u))ids.unshift(u);const R=ids.map(i=>RD.get(i)),pts=[[b.lat,b.lon],...R.map(r=>[r.la,r.lo]),[s.at[1],s.at[0]]];let d=0,w=0,l=0;for(let i=1;i<pts.length;i++){const x=L.dist(...pts[i-1],...pts[i]),r=R[Math.min(i-1,R.length-1)];d+=x;if(wet(r))w+=x;if(r.ls)l+=x}return{pts,d,w,l,n:s.n}};
+$('shel').onclick=async e=>{const b=e.target.closest('button');if(!b)return;const p=me()||SAMPLE,j=judge(p),s=refuge(j)[+b.dataset.n];$('way').hidden=false;$('way').textContent='道順を調べています。';way=await route(j,s);if(!way){$('way').textContent=`${s.n}までの道が見つかりませんでした。`;paint();return}
+ const la=way.pts.map(q=>q[0]),lo=way.pts.map(q=>q[1]);view.la=(Math.min(...la)+Math.max(...la))/2;view.lo=(Math.min(...lo)+Math.max(...lo))/2;view.z=Math.min(.02,Math.max(.003,(Math.max(...lo)-Math.min(...lo))*90700/110950*1.3,(Math.max(...la)-Math.min(...la))*1.3*W/H));paint();
+ const mn=Math.max(1,Math.round(way.d/(p.help?40:80)));$('way').textContent=`${s.n}まで道のり${km(way.d)}、徒歩で約${mn}分${p.help?'（手助けが要る人の足で）':''}。`+(way.w>=30?`そのうち${km(way.w)}は0.3m以上つかる想定の道です。水が来る前に着くように出てください。`:'0.3m以上つかる想定の道は通りません。')+(way.l>=30?`土砂災害の警戒区域を${km(way.l)}通ります。`:'')+'おおよその道順を地図に黒い線で示しました。実際に歩いて確かめておくと安心です。';cv.scrollIntoView({block:'center',behavior:matchMedia('(prefers-reduced-motion:reduce)').matches?'auto':'smooth'})};
+const memo=()=>{const p=me()||SAMPLE,j=judge(p);return{p,j,f:facts(p,j),t:todo(p,j),s:refuge(j)}};
+$('copy').onclick=async()=>{const m=memo(),t=`【大雨のとき】${m.p.name||'自宅'}\n${head(m.j)}\n\n${m.f.map(x=>`${x[0]}：${x[1]}`).join('\n')}\n\nすること\n${m.t.map(x=>'・'+x).join('\n')}\n\n避難場所の候補\n${m.s.map(x=>'・'+shTxt(x)).join('\n')}\n\n条件：${sc==='l2'?'想定される最大の雨':'河川計画の規模の雨'}。雨水と小さな川は目安だけです。避難は市の情報に従ってください。`;try{await navigator.clipboard.writeText(t);$('done').textContent='コピーしました。メールやLINEに貼り付けられます。'}catch{$('done').textContent='コピーできませんでした。「印刷用のメモを保存」を使ってください。'}};
+let dl=null;if(window.claude?.use)claude.use('downloads').then(d=>dl=d).catch(()=>{});
+$('save').onclick=async()=>{const m=memo(),d=new Date,li=a=>`<ul>${a.map(x=>`<li>${esc(x)}</li>`).join('')}</ul>`,h=`<!DOCTYPE html><html lang="ja"><head><meta charset="utf-8"><title>わが家の水害メモ</title><style>body{font:12pt/1.7 "Hiragino Maru Gothic ProN","Yu Gothic",Meiryo,sans-serif;margin:14mm;color:#111}h1{font-size:20pt;margin:0}h2{font-size:14pt;margin:16px 0 4px;border-bottom:2px solid #111}td,th{border:1px solid #888;padding:6px 8px;text-align:left}table{border-collapse:collapse;width:100%}th{width:30%;background:#eee}svg{width:100%;max-width:150mm}ul{margin:4px 0}</style></head><body><h1>${esc(m.p.name||'自宅')}の水害メモ</h1><p>${d.getFullYear()}年${d.getMonth()+1}月${d.getDate()}日作成。条件は「${sc==='l2'?'想定される最大の雨':'河川計画の規模の雨'}」。</p>${$('pic').outerHTML}<h2>${head(m.j)}</h2><table>${m.f.map(x=>`<tr><th>${x[0]}</th><td>${esc(x[1])}</td></tr>`).join('')}</table><h2>すること</h2>${li(m.t)}<h2>避難場所の候補</h2>${li(m.s.map(shTxt))}<h2>家族で決めること</h2><table><tr><th>集まる場所</th><td></td></tr><tr><th>連絡のしかた</th><td></td></tr><tr><th>電話番号</th><td></td></tr></table><p>雨水と小さな川の浸水は目安だけです。松江市のハザードマップと避難情報を確かめてください。</p></body></html>`,data=new Blob([h],{type:'text/html'}),filename='わが家の水害メモ.html';
+ try{if(dl)await dl.save({filename,data});else{const a=document.createElement('a');a.href=URL.createObjectURL(data);a.download=filename;document.body.append(a);a.click();a.remove()}$('done').textContent='保存しました。ファイルを開くと印刷できます。'}catch{$('done').textContent='保存されませんでした。もう一度押し、確認画面で許可してください。'}};
+
+let got=0;const load=async n=>{if(window.__DATA)return window.__DATA[n];const r=await fetch(n);if(!r.ok)throw Error(n);const d=r.body.getReader(),a=[];for(;;){const{done,value}=await d.read();if(done)break;a.push(value);got+=value.length;if(!ready)$('note').textContent=`データを読み込んでいます（${(got/1e6).toFixed(1)}MB）。住所は先に入力できます。`}return JSON.parse(await new Blob(a).text())};
+(async()=>{pal();tabs();form();$('res').hidden=true;fit();const ro=new ResizeObserver(fit);ro.observe(cv);const th=()=>{pal();paint()};matchMedia('(prefers-color-scheme:dark)').addEventListener('change',th);const mo=new MutationObserver(th);mo.observe(document.documentElement,{attributes:true,attributeFilter:['data-theme']});
+ try{const A=load('addresses.json').then(a=>{ix=L.addressIndex(a);for(const m of ix.values()){const v=[...m.values()];m.mid=[v.reduce((t,p)=>t+p.lat,0)/v.length,v.reduce((t,p)=>t+p.lon,0)/v.length]}paint()});
+ const[k,o,w,s]=await Promise.all(['index.json','overview.json','water.json','shelters.json'].map(load).concat(A));names=new Map(k);over=o;water=w;shel=s;places=places.filter(p=>p.bid);await go();ready=true;$('note').textContent='松江市の住所を入れてください。「島根県松江市」は省けます。';if(P())$('addr').value=P().addr;all();if($('addr').value&&!P())find()}
+ catch(e){console.error(e);$('note').textContent='データを読み込めませんでした。ページを開き直してください。'}})();
+}
+</script></body></html>
